@@ -423,3 +423,17 @@ body:has(dialog[open]) { overflow: hidden; }
   html { scroll-behavior: auto; }
   @view-transition { navigation: none; }
 }
+
+.barra, .barra a, .barra button { border-radius: 99rem; }
+/* no celular, a barra vira um botão pequeno no canto: cobre pouco da foto e não se junta à barra do navegador */
+@media (max-width: 52rem), (max-height: 35rem) {
+  .barra { left: auto; right: var(--margem); width: auto; gap: 0; padding: 0.3rem; border-radius: 99rem; transform: translate(0, calc(100% + 2.5rem)); }
+  .barra.visivel { transform: none; }
+  .barra p, .barra button { display: none; }
+  .barra img { display: block; width: 2.5rem; height: 2.5rem; }
+  .barra a { min-height: 2.75rem; margin: 0; padding: 0 1rem 0 0.7rem; background: none; color: #fff; font-size: 1rem; }
+  .barra a:hover { background: none; }
+  .barra a::before { content: ""; position: absolute; inset: 0; border-radius: inherit; } /* o botão inteiro é clicável */
+  .barra a:focus-visible { outline: none; }
+  .barra:has(a:focus-visible) { outline: 2px solid #000; outline-offset: 3px; box-shadow: 0 0 0 3px #fff; }
+}
