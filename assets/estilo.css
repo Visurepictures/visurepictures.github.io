@@ -64,8 +64,8 @@ button { font: inherit; color: inherit; background: none; border: 0; padding: 0;
 .abertura__folha::after { width: 1.5px; background: linear-gradient(transparent, #fff 18%, #fff 82%, transparent); }
 .abertura__folha span {
   position: absolute; top: 50%; right: calc(0.22em + 1px); margin-top: -0.5em;
-  font-size: clamp(min(9vw, 3.25rem), 7vw, 6rem); line-height: 1; letter-spacing: -0.03em;
-  font-weight: 820; font-stretch: 125%; white-space: nowrap;
+  font-size: clamp(min(8vw, 3.25rem), 7vw, 6rem); line-height: 1; letter-spacing: -0.03em;
+  font-weight: 800; font-stretch: 125%; white-space: nowrap;
   transform: translateX(calc(var(--l) * -112%));
 }
 .abertura__folha--d span { right: auto; left: 0.22em; }
@@ -104,10 +104,10 @@ button { font: inherit; color: inherit; background: none; border: 0; padding: 0;
 /* ---------- topo ---------- */
 .topo {
   position: absolute; inset: 0 0 auto; z-index: 5;
-  display: flex; justify-content: space-between; align-items: center; gap: 1rem;
+  display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 0 1rem;
   padding: 1.25rem var(--margem);
 }
-.marca { font-weight: 750; font-stretch: 115%; text-decoration: none; white-space: nowrap; }
+.marca { font-weight: 800; font-stretch: 115%; text-decoration: none; white-space: nowrap; }
 .topo nav { display: flex; gap: clamp(1rem, 2.5vw, 2.25rem); }
 .topo nav a { text-decoration: none; padding: 0.5rem 0; }
 .topo nav a, .elo {
@@ -138,7 +138,14 @@ button { font: inherit; color: inherit; background: none; border: 0; padding: 0;
   font-size: clamp(1rem, 1.4vw, 1.25rem);
 }
 .mural__linha p { text-wrap: balance; }
-.mural__linha span { color: #c9c9c9; }
+.mural__linha { align-items: center; }
+.mural__guia { min-width: 0; display: flex; flex-wrap: wrap; align-items: center; gap: 0.5rem 1.25rem; color: #dedede; }
+.mural__guia button { max-width: 100%; pointer-events: auto; display: flex; align-items: center; gap: 0.5rem; min-height: 2.75rem; padding: 0 1.1rem 0 0.85rem; border: 1px solid rgb(255 255 255 / 0.55); border-radius: 99rem; background: rgb(0 0 0 / 0.45); color: #fff; font-size: min(0.9375rem, 5vw); font-weight: 650; transition: background-color 0.3s, color 0.3s; }
+.mural__guia button[hidden] { display: none; }
+.mural__guia button:hover { background: #fff; color: #000; }
+.mural__guia svg { width: 1.1rem; height: 1.1rem; fill: none; stroke: currentColor; stroke-width: 2.4; stroke-linejoin: round; stroke-linecap: round; }
+.mural__guia svg path + path, .pausado svg path:first-child { display: none; }
+.pausado svg path + path { display: block; fill: currentColor; }
 /* ---------- seções ---------- */
 .secao { --topo-secao: clamp(4.5rem, 10vw, 9rem); padding: var(--topo-secao) var(--margem); }
 .branco { background: var(--branco); color: var(--preto); }
@@ -150,6 +157,7 @@ button { font: inherit; color: inherit; background: none; border: 0; padding: 0;
   font-size: clamp(2.75rem, 8vw, 6rem); line-height: 0.95; letter-spacing: -0.035em;
   font-weight: 800; font-stretch: 120%; text-wrap: balance;
 }
+#fotografia h2, #sobre-nome { margin-left: -0.07em; }
 .secao header p { color: var(--cinza-no-preto); }
 .branco header p { color: var(--cinza-no-branco); }
 
@@ -168,9 +176,14 @@ a:focus-visible .revela img, button:focus-visible .revela img,
 /* ---------- fotografia ---------- */
 .projetos { display: grid; grid-template-columns: repeat(12, 1fr); gap: clamp(1.75rem, 3vw, 3rem) var(--vao); }
 .projetos li { grid-column: span 6; }
+.projetos li:nth-child(10n + 2), .projetos li:nth-child(10n + 8) { grid-column: span 7; }
+.projetos li:nth-child(10n + 3), .projetos li:nth-child(10n + 7) { grid-column: span 5; }
 .projetos li:nth-child(5n + 1), .projetos li:nth-child(5n + 2):last-child, .projetos li:nth-child(5n + 4):last-child { grid-column: 1 / -1; }
-.projetos a { display: block; text-decoration: none; }
-.projetos .revela { aspect-ratio: 4 / 3; }
+.projetos a { display: flex; flex-direction: column; height: 100%; text-decoration: none; }
+.projetos .revela { flex: 1 0 auto; aspect-ratio: 4 / 3; }
+/* a capa estreita acompanha a altura da vizinha larga */
+.projetos li:nth-child(10n + 3) .revela, .projetos li:nth-child(10n + 7) .revela { position: relative; flex: 1; aspect-ratio: auto; min-height: 12rem; }
+.projetos li:nth-child(10n + 3) img, .projetos li:nth-child(10n + 7) img { position: absolute; inset: 0; }
 /* a foto redonda nasce na borda do mural e desce para a apresentação; em telas largas fica parada ao lado dos projetos */
 .fotografia { --rosto: clamp(5.25rem, 7.5vw, 7rem); }
 .perfil { position: relative; z-index: 1; margin: calc(var(--topo-secao) * -1 - var(--rosto) / 2) 0 clamp(3rem, 8vw, 4.5rem); pointer-events: none; }
@@ -182,16 +195,18 @@ a:focus-visible .revela img, button:focus-visible .revela img,
   .perfil { position: sticky; top: 2rem; align-self: start; margin-bottom: 0; }
   .projetos li:nth-child(5n + 1) .revela, .projetos li:nth-child(5n + 2):last-child .revela, .projetos li:nth-child(5n + 4):last-child .revela { aspect-ratio: 3 / 2; }
 }
-.perfil__nome { margin-top: 0.75rem; font-size: clamp(1.25rem, 1.6vw, 1.5rem); font-weight: 800; font-stretch: 115%; letter-spacing: -0.02em; line-height: 1.05; }
-.perfil ul { display: grid; gap: 0.45rem; margin: 0.8rem 0 1.15rem; font-size: 0.9375rem; line-height: 1.4; }
+.perfil__nome { margin-top: 0.75rem; font-size: clamp(1.25rem, 1.67vw, 1.5rem); font-weight: 800; font-stretch: 115%; letter-spacing: -0.02em; line-height: 1.05; }
+.perfil { --letra: clamp(0.9375rem, 0.375rem + 0.625vw, 1.125rem); }
+.perfil li { text-wrap: balance; }
+.perfil ul { display: grid; gap: 0.45rem; margin: 0.8rem 0 1.15rem; font-size: var(--letra); line-height: 1.4; }
 .perfil li { display: grid; grid-template-columns: 1rem 1fr; gap: 0.55rem; }
 .perfil svg { width: 1rem; height: 1rem; margin-top: 0.16rem; fill: none; stroke: #6b6b6b; stroke-width: 1.25; stroke-linejoin: round; stroke-linecap: round; }
 .perfil li a { position: relative; justify-self: start; text-decoration: underline; text-decoration-color: #b5b5b5; text-decoration-thickness: 1px; text-underline-offset: 0.25em; transition: text-decoration-color 0.3s; }
 .perfil li a::after { content: ""; position: absolute; inset: -0.6rem -0.75rem -0.6rem -2rem; } /* área de toque maior */
 .perfil li a:hover { text-decoration-color: currentColor; }
-.perfil__botao { max-width: 22rem; display: flex; align-items: center; justify-content: center; min-height: 2.75rem; padding: 0 1rem; background: #000; color: #fff; font-size: 0.9375rem; font-weight: 650; text-align: center; text-decoration: none; transition: background-color 0.3s; }
-.perfil__sobre { max-width: 22rem; margin-top: 1.25rem; padding-top: 1rem; border-top: 1px solid #dcdcdc; font-size: 0.9375rem; line-height: 1.45; }
-.perfil__sobre p:first-child { margin-bottom: 0.3rem; font-weight: 700; }
+.perfil__botao { max-width: 22rem; display: flex; align-items: center; justify-content: center; min-height: 2.75rem; padding: 0 1rem; background: #000; color: #fff; font-size: var(--letra); font-weight: 650; text-align: center; text-decoration: none; transition: background-color 0.3s; }
+.perfil__sobre { max-width: 22rem; margin-top: 1.25rem; padding-top: 1rem; border-top: 1px solid #dcdcdc; font-size: var(--letra); line-height: 1.45; }
+.perfil__sobre p:first-child { margin-bottom: 0.3rem; font-weight: 650; }
 .perfil__sobre a { display: inline-block; padding: 0.45rem 0.75rem 0.45rem 0; white-space: nowrap; text-decoration: underline; text-decoration-color: #b5b5b5; text-decoration-thickness: 1px; text-underline-offset: 0.25em; }
 .perfil__sobre a:hover { text-decoration-color: currentColor; }
 /* em janelas baixas a coluna fixa precisa caber inteira */
@@ -200,34 +215,17 @@ a:focus-visible .revela img, button:focus-visible .revela img,
 @media (min-width: 52.01rem) and (max-height: 35rem) { .perfil { position: relative; top: auto; } }
 .perfil__botao:focus-visible { outline-color: #000; }
 .perfil__botao:hover { background: #3a3a3a; }
-.legenda { display: flex; justify-content: space-between; gap: 1rem; padding-top: 0.75rem; }
-.legenda h3 { font-size: 1.125rem; font-weight: 700; line-height: 1.25; }
+.legenda { display: flex; align-items: baseline; justify-content: space-between; gap: 0.1rem 1rem; padding-top: 0.75rem; }
+.legenda h3 { text-wrap: balance; font-stretch: 100%; font-size: clamp(1.125rem, 1.4vw, 1.25rem); font-weight: 650; line-height: 1.25; }
 .legenda p { color: var(--cinza-no-branco); white-space: nowrap; font-variant-numeric: tabular-nums; }
 
 .filtros { display: flex; flex-wrap: wrap; gap: 0 clamp(1.1rem, 2.2vw, 2.25rem); }
-.filtros button { position: relative; min-height: 2.75rem; font-size: clamp(1.0625rem, 1.4vw, 1.25rem); font-weight: 600; color: var(--cinza-no-branco); transition: color 0.3s; }
+.filtros button { position: relative; min-height: 2.75rem; font-size: clamp(1.0625rem, 1.4vw, 1.25rem); font-weight: 650; color: var(--cinza-no-branco); transition: color 0.3s; }
 .filtros button::after { content: ""; position: absolute; inset: auto 0 0.35rem; height: 2px; background: currentColor; transform: scaleX(0); transform-origin: 0 50%; transition: transform 0.6s var(--sair); }
 .filtros button:hover, .filtros [aria-pressed="true"] { color: #000; }
 .filtros [aria-pressed="true"]::after { transform: none; }
 /* ao filtrar, cada capa desliza até o novo lugar */
 .filtrando::view-transition-group(*) { animation-duration: 0.7s; animation-timing-function: var(--sair); }
-.legenda__autor { display: none; }
-/* só com mouse, a foto fica limpa e os detalhes surgem sobre ela; se a tela também é de toque, a legenda continua embaixo */
-@media (hover: hover) and (not (any-pointer: coarse)) {
-  .projetos a { position: relative; }
-  .projetos .legenda {
-    position: absolute; inset: auto 0 0; display: block; padding: clamp(5rem, 9vw, 8rem) clamp(1rem, 1.8vw, 1.75rem) clamp(1rem, 1.6vw, 1.5rem); color: #fff;
-    background: linear-gradient(transparent, rgb(0 0 0 / 0.45) 45%, rgb(0 0 0 / 0.85)); opacity: 0; transition: opacity 0.45s var(--sair); pointer-events: none;
-  }
-  .projetos .legenda h3 { font-size: clamp(1.125rem, 1.7vw, 1.625rem); font-stretch: 108%; line-height: 1.15; }
-  .projetos .legenda p { display: flex; justify-content: space-between; gap: 1rem; margin-top: 0.35rem; color: #e2e2e2; }
-  .projetos .legenda > * { transform: translateY(0.75rem); transition: transform 0.6s var(--sair); }
-  .projetos .legenda__autor { display: inline; }
-  .projetos a:is(:hover, :focus-visible) .legenda { opacity: 1; }
-  .projetos a:is(:hover, :focus-visible) .legenda > * { transform: none; }
-  .projetos { row-gap: var(--vao); }
-}
-
 /* ---------- vídeo: o destaque grande e a grade ---------- */
 .sala { position: relative; background: #000; }
 .cinema .sala { z-index: 10; }
@@ -249,7 +247,7 @@ a:focus-visible .revela img, button:focus-visible .revela img,
 .sala__filme { pointer-events: none; opacity: 0; background: #000; }
 .aberta .sala__filme { pointer-events: auto; opacity: 1; transition: opacity 0.8s 0.3s; }
 .sala__legenda { display: flex; align-items: center; justify-content: space-between; gap: 1.5rem; min-height: 4rem; }
-.sala__legenda strong { font-size: clamp(1.25rem, 2vw, 1.75rem); font-weight: 780; font-stretch: 112%; line-height: 1.2; margin-right: 0.5rem; }
+.sala__legenda strong { font-size: clamp(1.25rem, 2vw, 1.75rem); font-weight: 800; font-stretch: 115%; line-height: 1.2; margin-right: 0.5rem; }
 .sala__legenda span { color: #b4b4b4; }
 .sala__legenda button { display: inline-flex; align-items: center; gap: 0.6rem; padding: 0.75rem 0; visibility: hidden; opacity: 0; }
 .aberta .sala__legenda button { visibility: visible; opacity: 1; transition: opacity 0.5s 0.3s; }
@@ -260,52 +258,58 @@ a:focus-visible .revela img, button:focus-visible .revela img,
 .moldura { aspect-ratio: 16 / 9; overflow: hidden; background: #1a1a1a; margin-bottom: 0.7rem; outline: 2px solid transparent; outline-offset: 3px; transition: outline-color 0.4s; }
 .moldura img { width: 100%; height: 100%; object-fit: cover; }
 .na-tela .moldura { outline-color: #fff; }
-.sala__grade strong { display: block; font-weight: 700; line-height: 1.25; }
+.sala__grade strong { display: block; font-weight: 650; line-height: 1.25; }
 .sala__grade span, .sala__grade .elo { color: #b4b4b4; }
 .sala__grade .elo { display: inline-block; padding-bottom: 0.4rem; }
 @media (max-width: 64rem) { .sala__grade { grid-template-columns: repeat(3, 1fr); } }
 @media (max-width: 44rem) { .sala__grade { grid-template-columns: repeat(2, 1fr); } }
 
 /* ---------- sobre e contato ---------- */
+#sobre { padding-top: 0; }
 .sobre { display: grid; grid-template-columns: minmax(0, 5fr) minmax(0, 6fr); gap: clamp(2rem, 6vw, 6rem); align-items: end; }
 .sobre img { width: 100%; height: auto; }
 .sobre h2 { margin-bottom: clamp(1.5rem, 3vw, 2.5rem); }
+.perfil__texto { text-wrap: pretty; }
 .sobre p { font-size: clamp(1.125rem, 1.7vw, 1.5rem); line-height: 1.5; max-width: 36em; text-wrap: pretty; }
 .sobre p + p { margin-top: 1.1em; }
-.sobre .sobre__ola { font-weight: 700; }
+.sobre .sobre__ola { font-weight: 650; }
 /* o mural de novo, quase apagado e parado: tiras prontas (assets/contato), presas à janela atrás da página toda.
    As outras seções o cobrem e só o contato o deixa ver */
 .contato__grade { position: fixed; inset: 0; z-index: -1; overflow: hidden; display: grid; grid-template-columns: repeat(6, 1fr); gap: 0.625rem; }
 .contato__grade div:nth-child(even) { margin-top: -7rem; }
 .contato__grade img { width: 100%; height: auto; }
-.contato h2 { max-width: 12em; }
-.contato__servicos { margin-top: 1.5rem; font-size: clamp(1.125rem, 1.7vw, 1.5rem); color: #d0d0d0; }
+.contato h2 { max-width: 12em; font-size: clamp(2.75rem, 7.5vw, 6rem); }
+.frase { text-wrap: balance; }
+.junto { white-space: nowrap; }
+.contato__servicos { max-width: 32em; text-wrap: balance; margin-top: 1.5rem; font-size: clamp(1.125rem, 1.7vw, 1.5rem); color: #d0d0d0; }
 .contato__correio { margin: clamp(3rem, 7vw, 6rem) 0 clamp(2.5rem, 5vw, 4rem); }
 .contato__email {
   --x: 50%; position: relative; display: inline-block; padding: 0.15em 0;
-  font-size: min(6.6vw, 6rem); line-height: 1.1; letter-spacing: -0.03em; font-weight: 800; font-stretch: 112%; text-decoration: none; white-space: nowrap;
+  font-size: min(6.3vw, 4.75rem); line-height: 1.1; letter-spacing: -0.03em; font-weight: 800; font-stretch: 115%; text-decoration: none; white-space: nowrap;
 }
 .contato__email::before, .contato__email::after { content: ""; position: absolute; left: var(--x); inset-block: -0.35em; pointer-events: none; transform: scaleY(0); opacity: 0; transition: transform 0.6s var(--sair), opacity 0.3s; }
 .contato__email::after { width: 1.5px; background: linear-gradient(transparent, #fff 18%, #fff 82%, transparent); }
 .contato__email::before { width: 5em; margin-left: -2.5em; background: radial-gradient(50% 50%, rgb(255 255 255 / 0.3), rgb(255 255 255 / 0.08) 50%, transparent); }
-.contato [data-copiar] { display: flex; align-items: center; gap: 0.6rem; margin-top: 0.75rem; padding: 0.75rem 0; }
+.contato__acoes { display: flex; flex-wrap: wrap; align-items: center; gap: 0.5rem 2rem; margin-top: 1.5rem; }
+.botao { display: inline-flex; align-items: center; justify-content: center; gap: 0.75rem; min-height: 3.5rem; padding: 0 min(2rem, 6vw); border-radius: 99rem; background: #fff; color: #000; font-size: 1.125rem; font-weight: 650; text-align: center; text-decoration: none; transition: background-color 0.3s; }
+.botao:hover { background: #d4d4d4; }
+.botao--preto { background: #000; color: #fff; }
+.contato [data-copiar] { display: flex; align-items: center; gap: 0.6rem; padding: 0.75rem 0; }
 .contato [data-copiar][hidden] { display: none; }
 .contato svg { width: 1.5rem; height: 1.5rem; fill: none; stroke: currentColor; stroke-width: 1.6; stroke-linecap: round; stroke-linejoin: round; }
-.contato__dica { margin-top: 1rem; color: #d0d0d0; font-size: 1.0625rem; }
-.contato__dica--antes { margin: 0 0 1rem; font-weight: 650; color: #fff; }
 #sobre-nome { scroll-margin-top: 3rem; }
 .contato__contratar { display: grid; grid-template-columns: repeat(3, 1fr); gap: 1.25rem clamp(2rem, 5vw, 5rem); margin-bottom: clamp(2.5rem, 5vw, 4rem); }
-.contato__contratar li { font-size: clamp(1.0625rem, 1.35vw, 1.25rem); line-height: 1.45; max-width: 26em; text-wrap: pretty; }
+.contato__contratar li { font-size: clamp(1.0625rem, 1.4vw, 1.25rem); line-height: 1.45; max-width: 26em; text-wrap: pretty; }
 .contato__redes { display: grid; grid-template-columns: repeat(auto-fit, minmax(14rem, 1fr)); gap: var(--vao); }
 .contato__redes a {
-  display: flex; flex-direction: column; height: clamp(12rem, 20vw, 18rem); padding: clamp(1.25rem, 2vw, 2rem);
+  display: grid; grid-template-columns: auto minmax(0, 1fr); align-items: center; gap: 0.15rem clamp(1rem, 2vw, 1.75rem); padding: clamp(1.25rem, 2vw, 2rem);
   border: 1px solid #5a5a5a; background-color: #0d0d0d; color: #fff; text-decoration: none;
 }
 /* acende por inteiro, tudo no mesmo tempo */
 .contato__redes a, .contato__redes span { transition: background-color 0.35s, color 0.35s, border-color 0.35s; }
-.contato__redes svg { width: clamp(2.75rem, 4vw, 4rem); height: auto; margin-bottom: auto; stroke-width: 1.3; }
-.contato__redes strong { font-size: clamp(1.375rem, 2.4vw, 2.25rem); line-height: 1.15; font-weight: 750; }
-.contato__redes span { color: #c9c9c9; overflow-wrap: anywhere; }
+.contato__redes svg { grid-row: span 2; width: clamp(2.75rem, 4vw, 4rem); height: auto; stroke-width: 1.3; }
+.contato__redes strong { align-self: end; font-size: clamp(1.375rem, 2.4vw, 2.25rem); line-height: 1.15; font-weight: 800; }
+.contato__redes span { align-self: start; font-size: min(1.0625rem, 5vw); color: #c9c9c9; overflow-wrap: anywhere; }
 .contato__redes a:focus-visible { background-color: #fff; border-color: #fff; color: #000; outline-color: #fff; }
 .contato__redes a:focus-visible span { color: var(--cinza-no-branco); }
 @media (hover: hover) {
@@ -319,29 +323,41 @@ a:focus-visible .revela img, button:focus-visible .revela img,
 .rodape { background: #000; padding: 1.75rem var(--margem) 2.5rem; color: var(--cinza-no-preto); display: flex; flex-wrap: wrap; gap: 0.5rem 2rem; justify-content: space-between; }
 
 /* ---------- página de galeria ---------- */
-.galeria-topo { padding: clamp(7rem, 16vw, 13rem) var(--margem) clamp(2rem, 4vw, 3.5rem); }
+/* título curto e data ao lado: a primeira foto entra logo */
+.galeria-topo { position: relative; display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: 0.75rem 2rem; padding: clamp(6rem, 7.5vw, 8rem) var(--margem) clamp(1.5rem, 2.25vw, 2.25rem); }
 .galeria-topo h1 {
-  font-size: clamp(2.75rem, 9vw, 8rem); line-height: 0.92; letter-spacing: -0.035em;
-  font-weight: 820; font-stretch: 122%; text-wrap: balance; overflow-wrap: break-word;
+  max-width: 14em; font-size: clamp(2.75rem, 5.4vw, 6rem); line-height: 0.98; letter-spacing: -0.035em;
+  font-weight: 800; font-stretch: 120%; text-wrap: balance; overflow-wrap: break-word;
 }
-.galeria-topo p { margin-top: 1.25rem; color: var(--cinza-no-preto); font-variant-numeric: tabular-nums; }
+.galeria-topo p { color: var(--cinza-no-preto); font-variant-numeric: tabular-nums; }
 .fotos { display: flex; flex-wrap: wrap; gap: var(--vao); padding: 0 var(--vao); --alto: clamp(11rem, 24vw, 24rem); }
 .fotos a { flex: var(--r) 1 calc(var(--r) * var(--alto)); aspect-ratio: var(--r); overflow: hidden; background: #161616; }
 .fotos::after { content: ""; flex: 1000 1 0; }
+.fotos [data-destaque] img { object-position: 50% 35%; }
+.fotos:not(.em-linhas) { visibility: hidden; } /* aparece já repartida */
+.fotos.em-linhas::after { content: none; }
+.fotos.em-linhas a { aspect-ratio: auto; }
+.pular--fotos:focus { left: var(--margem); top: auto; bottom: 0.25rem; }
 .fotos img { width: 100%; height: 100%; object-fit: cover; }
 .fotos a:focus-visible { outline-offset: -5px; outline-color: #fff; }
-.vizinhos { display: grid; grid-template-columns: 1fr 1fr; margin-top: clamp(4rem, 9vw, 8rem); border-top: 1px solid #3a3a3a; }
-.vizinhos a { padding: clamp(1.5rem, 4vw, 3.5rem) var(--margem); text-decoration: none; transition: background-color 0.3s, color 0.3s; }
-.vizinhos a + a { text-align: right; border-left: 1px solid #3a3a3a; }
-.vizinhos span { display: block; color: var(--cinza-no-preto); }
-.vizinhos strong { font-size: clamp(1.25rem, 3vw, 2.5rem); font-stretch: 115%; font-weight: 750; line-height: 1.1; }
+.vizinhos { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); margin-top: clamp(4rem, 9vw, 8rem); border-top: 1px solid #3a3a3a; }
+.vizinhos:focus { outline: none; }
+.vizinhos a { display: flex; align-items: center; gap: clamp(1rem, 2.5vw, 2.25rem); padding: clamp(1.5rem, 3.5vw, 3rem) var(--margem); text-decoration: none; transition: background-color 0.3s, color 0.3s; }
+.vizinhos a + a { flex-direction: row-reverse; text-align: right; border-left: 1px solid #3a3a3a; }
+.vizinhos .revela { flex: none; width: clamp(5.5rem, 14vw, 13rem); aspect-ratio: 4 / 3; }
+.vizinhos p { min-width: 0; display: grid; gap: 0.4rem; }
+.vizinhos span { color: var(--cinza-no-preto); }
+.vizinhos strong { font-size: clamp(1.25rem, 2.1vw, 2.25rem); font-stretch: 115%; font-weight: 800; letter-spacing: -0.02em; line-height: 1.1; text-wrap: balance; overflow-wrap: break-word; }
 .vizinhos a:hover, .vizinhos a:focus-visible { background: #fff; color: #000; outline-offset: -6px; }
 .vizinhos a:hover span, .vizinhos a:focus-visible span { color: var(--cinza-no-branco); }
+@media (max-width: 52rem) {
+  .vizinhos { grid-template-columns: minmax(0, 1fr); }
+  .vizinhos a + a { flex-direction: row; text-align: left; border-left: 0; border-top: 1px solid #3a3a3a; }
+}
 
 .chamada { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 1rem 2rem; padding: clamp(2.5rem, 6vw, 5rem) var(--margem); background: #fff; color: #000; text-decoration: none; }
 .chamada strong { font-size: clamp(1.75rem, 4.5vw, 3.75rem); font-weight: 800; font-stretch: 115%; line-height: 1.02; letter-spacing: -0.025em; max-width: 14em; text-wrap: balance; }
-.chamada span { display: inline-flex; align-items: center; gap: 0.75rem; min-height: 3.5rem; padding: 0 1.75rem; background: #000; color: #fff; font-size: 1.125rem; font-weight: 650; transition: background-color 0.3s; }
-.chamada:hover span { background: #3a3a3a; }
+.chamada:hover .botao { background: #3a3a3a; }
 .chamada svg { width: 1.5rem; height: 1.5rem; fill: none; stroke: currentColor; stroke-width: 2; transition: transform 0.5s var(--sair); }
 .chamada:hover svg { transform: translateX(0.5rem); }
 .chamada:focus-visible { outline-offset: -8px; }
@@ -360,7 +376,7 @@ a:focus-visible .revela img, button:focus-visible .revela img,
 .barra.visivel { transform: translate(-50%, 0); visibility: visible; transition: transform 0.8s var(--sair), visibility 0s; }
 .barra img { width: 3.25rem; height: 3.25rem; border-radius: 50%; filter: grayscale(1); flex: none; }
 .barra p { line-height: 1.3; }
-.barra strong { display: block; font-weight: 700; }
+.barra strong { display: block; font-weight: 650; }
 .barra p > span { color: #c4c4c4; font-size: 0.9375rem; }
 .barra a { flex: none; display: flex; align-items: center; min-height: 2.75rem; margin-left: 1rem; padding: 0 1.25rem; background: #fff; color: #000; font-weight: 650; text-decoration: none; transition: background-color 0.3s; }
 .barra a:focus-visible { outline-color: #fff; }
@@ -374,13 +390,20 @@ a:focus-visible .revela img, button:focus-visible .revela img,
 dialog { border: 0; padding: 0; margin: 0; width: 100vw; height: 100dvh; max-width: none; max-height: none; background: #000; color: #fff; }
 dialog::backdrop { background: #000; }
 body:has(dialog[open]) { overflow: hidden; }
-.visor__palco { position: absolute; inset: 4rem 0; display: grid; place-items: center; touch-action: pan-y pinch-zoom; }
+.visor { --barra: 4rem; }
+@media (max-height: 35rem) { .visor { --barra: 2.75rem; } }
+.visor__palco { position: absolute; inset: var(--barra) 0; display: grid; place-items: center; touch-action: pan-y pinch-zoom; }
 .visor__palco.ampliada { touch-action: auto; }
-.visor__palco img { max-width: 100vw; max-height: calc(100dvh - 8rem); width: auto; height: auto; object-fit: contain; view-transition-name: foto; }
-.visor__barra { position: absolute; inset: 0 0 auto; height: 4rem; display: flex; align-items: center; justify-content: space-between; padding: 0 var(--margem); font-variant-numeric: tabular-nums; }
+.visor__palco img { width: min(100vw, var(--w), calc((100dvh - var(--barra) * 2) * var(--r))); height: auto; aspect-ratio: var(--r); background: #161616 50% / cover; view-transition-name: foto; }
+/* se a foto demora, um risco de luz corre embaixo dela */
+.visor__palco::after { content: ""; position: absolute; left: 50%; bottom: 0; width: 6rem; height: 2px; margin-left: -3rem; background: #fff; opacity: 0; }
+.visor__palco.carregando::after { animation: espera 1.1s ease-in-out infinite alternate; }
+@keyframes espera { from { opacity: 0.25; transform: scaleX(0.2); } to { opacity: 1; transform: none; } }
+.visor__barra { position: absolute; inset: 0 0 auto; height: var(--barra); display: flex; align-items: center; justify-content: space-between; gap: 1rem; padding: 0 var(--margem); font-variant-numeric: tabular-nums; }
 .visor__barra--baixo { inset: auto 0 0; }
-.visor button { padding: 0.75rem 0; display: inline-flex; align-items: center; gap: 0.6rem; }
-.visor svg { width: 1.5rem; height: 1.5rem; fill: none; stroke: currentColor; stroke-width: 2; }
+.visor button { min-height: 2.75rem; margin: 0 -0.9rem; padding: 0 0.9rem; border-radius: 99rem; outline-offset: -2px; display: inline-flex; align-items: center; gap: min(0.6rem, 2.5vw); font-size: min(1.0625rem, 5.5vw); }
+.visor button:focus-visible { outline-width: 2px; }
+.visor svg { width: min(1.5rem, 7vw); height: min(1.5rem, 7vw); fill: none; stroke: currentColor; stroke-width: 2; }
 ::view-transition-group(foto) { animation-duration: 0.45s; animation-timing-function: cubic-bezier(0.16, 1, 0.3, 1); }
 
 /* ---------- telas menores ---------- */
@@ -391,7 +414,7 @@ body:has(dialog[open]) { overflow: hidden; }
 }
 @media (max-width: 36rem) {
   .projetos li:nth-child(n) { grid-column: 1 / -1; }
-  .topo { gap: 0.75rem; }
+  .topo { column-gap: 0.75rem; }
   .barra { width: calc(100vw - 1.5rem); gap: 0.6rem; padding: 0.6rem 0.1rem 0.6rem 0.6rem; }
   .barra img { width: 2.75rem; height: 2.75rem; }
   .barra p { flex: 1; min-width: 0; font-size: 0.875rem; }
@@ -401,13 +424,17 @@ body:has(dialog[open]) { overflow: hidden; }
   .filtros { width: 100%; justify-content: space-between; gap: 0 0.4rem; }
   .filtros button { font-size: 0.9375rem; }
   .topo nav { gap: 0.85rem; font-size: 0.9375rem; }
-  .marca { font-size: 0.9375rem; font-stretch: 100%; }
-  .galeria-topo h1 { font-size: 11vw; font-stretch: 108%; }
+  .marca { font-size: 1rem; letter-spacing: -0.01em; }
+  .frase { display: block; }
+  .chamada strong { font-size: 9.5vw; }
+  .galeria-topo h1 { font-size: 9vw; font-stretch: 112%; }
   .secao h2 { font-size: 11.5vw; }
+  .contato h2 { font-size: 9.5vw; }
+  .contato__acoes .botao { width: 100%; }
+  .mural__guia > span { display: none; }
   .contato__grade { grid-template-columns: repeat(2, 1fr); }
   .contato__grade div:nth-child(n + 3) { display: none; }
   .contato__contratar, .contato__redes { grid-template-columns: 1fr; }
-  .contato__redes a { height: 9.5rem; }
   .fotos { --alto: 9.5rem; gap: 0.375rem; padding: 0 0.375rem; }
 }
 
@@ -424,7 +451,26 @@ body:has(dialog[open]) { overflow: hidden; }
   @view-transition { navigation: none; }
 }
 
-.barra, .barra a, .barra button { border-radius: 99rem; }
+/* letra ampliada no celular: nada se corta */
+@media (max-width: 52rem) {
+  .vizinhos a { flex-wrap: wrap; }
+  .vizinhos p { flex: 1 1 9em; }
+  .vizinhos strong { font-size: min(1.25rem, 7vw); }
+  .contato__redes strong { font-size: min(1.375rem, 6.5vw); }
+  .contato__redes a { column-gap: 4vw; padding-inline: 5vw; }
+  .contato__redes svg { width: min(2.75rem, 12vw); }
+  .mural__linha p { font-size: min(1em, 5.5vw); }
+  .fotografia { --rosto: min(5.25rem, 27vw); }
+  .mural__texto { padding-left: calc(var(--margem) + min(5.25rem, 27vw) + min(1.25rem, 5vw)); }
+  .mural__guia button { padding-inline: min(0.85rem, 3vw); gap: min(0.5rem, 2vw); }
+  .mural__guia svg { width: min(1rem, 5vw); flex: none; }
+  .perdida h1 { font-size: min(clamp(2.5rem, 8vw, 6.5rem), 13vw); }
+  .galeria-topo { padding-top: 7rem; }
+}
+
+/* todos os botões são arredondados */
+.barra, .barra a, .barra button, .perfil__botao, .perdida a, .pular { border-radius: 99rem; }
+.contato__redes a { border-radius: 1.75rem; } /* cartões grandes: curva mais suave */
 /* no celular, a barra vira um botão pequeno no canto: cobre pouco da foto e não se junta à barra do navegador */
 @media (max-width: 52rem), (max-height: 35rem) {
   .barra { left: auto; right: var(--margem); width: auto; gap: 0; padding: 0.3rem; border-radius: 99rem; transform: translate(0, calc(100% + 2.5rem)); }

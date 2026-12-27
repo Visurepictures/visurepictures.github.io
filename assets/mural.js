@@ -16,7 +16,7 @@ function montar() {
   L = tela.clientWidth; A = tela.clientHeight;
   tela.width = L * dpr; tela.height = A * dpr;
   ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
-  ctx.imageSmoothingQuality = "medium";
+  ctx.imageSmoothingQuality = "high";
   vao = L < 600 ? 6 : 10;
   larg = Math.max(150, Math.min(330, L / (L < 600 ? 2.4 : 5.2)));
   const n = Math.max(6, Math.ceil(L / (larg + vao)) + 1);
@@ -62,7 +62,7 @@ function carregar(f) {
     pedir();
     chegou(f);
   };
-  img.src = f.src;
+  img.src = larg * Math.min(devicePixelRatio || 1, 2) > 480 ? f.src.replace("mural/", "mural/d/") : f.src; // telas grandes e nítidas
 }
 
 // passado um instante com o cursor em cima, entra a versão grande: de perto a foto continua nítida
@@ -73,6 +73,17 @@ function nitida(f) {
   g.src = f.src.replace("mural/", "mural/g/");
   g.decode().then(() => { f.grande = g; f.chegou = performance.now(); }, () => {});
 }
+
+// pausar: o mural para e o foco de cor fica onde está
+let pausado = false, tempoLuz = 0;
+const pausa = document.querySelector("[data-pausa]");
+pausa.hidden = parado.matches;
+pausa.addEventListener("click", () => {
+  pausado = !pausado; vx = vy = 0;
+  pausa.classList.toggle("pausado", pausado);
+  pausa.lastElementChild.textContent = pausado ? "Continuar" : "Pausar";
+  pedir();
+});
 
 const mod = (a, b) => ((a % b) + b) % b;
 
@@ -99,7 +110,7 @@ function pintar(it, cx, cy, t) {
     ctx.globalAlpha = alfa;
     ctx.drawImage(fonte, (1 - fx) * it.z.ox * fonte.width, (1 - fy) * it.z.oy * fonte.height, fx * fonte.width, fy * fonte.height, cx - (w - larg) / 2, cy - (h - it.h) / 2, w, h);
   };
-  por(cinza, surge * (0.62 + 0.38 * it.cor));
+  por(cinza, surge * (0.74 + 0.26 * it.cor));
   if (it.cor > 0.01) por(img, surge * it.cor);
   if (grande && p) por(grande, surge * it.cor * Math.min(1, (t - it.f.chegou) / 300));
 }
@@ -107,14 +118,16 @@ function pintar(it, cx, cy, t) {
 function desenhar(t) {
   quadro = 0;
   const dt = Math.min(50, t - antes || 16); antes = t;
-  if (!pega && !parado.matches) {
+  if (!pausado) tempoLuz += dt;
+  if (!pega && pausado) { vx *= 0.94; vy *= 0.94; x += vx * dt; y += vy * dt; }
+  else if (!pega && !parado.matches) {
     const passo = sobreFoto ? 0.18 : 1; // com o cursor numa foto, o mural quase para
     vx += (-0.012 * passo - vx) * 0.03; vy += (-0.02 * passo - vy) * 0.03;
     x += vx * dt; y += vy * dt;
   }
   // sem mouse, um foco de cor passeia sozinho pelo mural
   const luz = alvo || (parado.matches || temMouse.matches ? { x: L * 0.68, y: A * 0.42 } :
-    { x: L * (0.5 + 0.35 * Math.sin(t / 3100)), y: A * (0.36 + 0.2 * Math.cos(t / 2300)) });
+    { x: L * (0.5 + 0.35 * Math.sin(tempoLuz / 3100)), y: A * (0.36 + 0.2 * Math.cos(tempoLuz / 2300)) });
   const raio = Math.max(170, L * 0.16);
   const semCor = fase("com-abertura") && !fase("abertura-cor"); // a cor chega depois que a cortina abre
   const olha = temMouse.matches && !parado.matches && !semCor ? alvo : null;

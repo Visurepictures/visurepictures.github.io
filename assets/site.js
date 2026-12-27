@@ -49,6 +49,13 @@ const palco = visor?.querySelector(".visor__palco");
 const titulo = visor?.querySelector("[data-titulo]");
 visor?.querySelector("[data-fechar]").addEventListener("click", () => visor.close());
 
+// pular as fotos: leva o foco sem mudar o endereço, que é o das fotos abertas
+document.querySelector(".pular--fotos")?.addEventListener("click", (e) => {
+  e.preventDefault();
+  const fim = document.querySelector("#vizinhos");
+  fim.focus({ preventScroll: true }); fim.scrollIntoView({ block: "center" });
+});
+
 // ---- galeria ----
 const links = [...document.querySelectorAll(".fotos a")];
 if (links.length) {
@@ -59,8 +66,19 @@ if (links.length) {
     const img = new Image();
     img.src = links[atual].href;
     img.alt = links[atual].querySelector("img").alt;
+    // enquanto a grande não chega, a pequena ocupa o mesmo lugar
+    const mini = links[atual].querySelector("img");
+    img.width = mini.getAttribute("width"); img.height = mini.getAttribute("height");
+    img.style.setProperty("--r", img.width / img.height); img.style.setProperty("--w", `${img.getAttribute("width")}px`);
+    if (mini.currentSrc) img.style.backgroundImage = `url("${mini.currentSrc}")`;
+    palco.classList.remove("carregando");
+    const espera = setTimeout(() => { if (img.isConnected) palco.classList.add("carregando"); }, 350);
+    const [conta, anuncio] = titulo.children;
+    const pronta = (falhou) => { clearTimeout(espera); if (img.isConnected) palco.classList.remove("carregando"); if (falhou && img.isConnected) conta.textContent = anuncio.textContent = "Esta foto não carregou"; };
+    img.onload = () => pronta(false); img.onerror = () => pronta(true);
     palco.replaceChildren(img);
-    titulo.textContent = `${atual + 1} / ${links.length}`;
+    conta.textContent = `${atual + 1} / ${links.length}`;
+    anuncio.textContent = `Foto ${atual + 1} de ${links.length}${/, foto \d+$/.test(img.alt) ? "" : `: ${img.alt}`}`;
     history.replaceState(history.state, "", `#${atual + 1}`);
     for (const d of [1, -1]) new Image().src = links[(atual + d + links.length) % links.length].href;
     return img;

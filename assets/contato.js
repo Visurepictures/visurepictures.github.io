@@ -9,6 +9,6 @@ let volta = 0;
 copiar.hidden = false;
 copiar.addEventListener("click", async () => {
   try { await navigator.clipboard.writeText(copiar.dataset.copiar); aviso.textContent = "E-mail copiado"; }
-  catch { getSelection().selectAllChildren(email); aviso.textContent = "Selecionado, copie com o teclado"; }
+  catch { getSelection().selectAllChildren(email); aviso.textContent = "Selecionado: copie com o teclado"; }
   clearTimeout(volta); volta = setTimeout(() => { aviso.textContent = texto; }, 2600);
 });
