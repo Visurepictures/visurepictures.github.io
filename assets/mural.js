@@ -9,7 +9,7 @@ const fotos = JSON.parse(document.querySelector("#mural-dados").textContent);
 
 let L = 0, A = 0, larg = 0, vao = 0, colunas = [];
 let x = -40, y = -60, vx = 0, vy = 0;
-let alvo = null, sobreFoto = false, visivel = true, quadro = 0, antes = 0;
+let alvo = null, sobreFoto = false, calma = 1, visivel = true, quadro = 0, antes = 0, rolou = -1e4;
 
 function montar() {
   const dpr = Math.min(devicePixelRatio || 1, 2);
@@ -117,12 +117,15 @@ function pintar(it, cx, cy, t) {
 
 function desenhar(t) {
   quadro = 0;
+  if (t - rolou < 140 && !pega) { antes = t; if (visivel && !parado.matches) pedir(); return; } // enquanto a página rola, o mural espera
   const dt = Math.min(50, t - antes || 16); antes = t;
   if (!pausado) tempoLuz += dt;
-  if (!pega && pausado) { vx *= 0.94; vy *= 0.94; x += vx * dt; y += vy * dt; }
+  if (!pega && pausado) { const k = Math.exp(-dt / 270); vx *= k; vy *= k; x += vx * dt; y += vy * dt; }
   else if (!pega && !parado.matches) {
-    const passo = sobreFoto ? 0.18 : 1; // com o cursor numa foto, o mural quase para
-    vx += (-0.012 * passo - vx) * 0.03; vy += (-0.02 * passo - vy) * 0.03;
+    // com o cursor numa foto, o mural quase para; vindo de um impulso, freia por igual, sem tropeçar em cada foto
+    calma += ((sobreFoto ? 0.18 : 1) - calma) * (1 - Math.exp(-dt / 400));
+    const freio = 1 - Math.exp(-dt / 550);
+    vx += (-0.012 * calma - vx) * freio; vy += (-0.02 * calma - vy) * freio;
     x += vx * dt; y += vy * dt;
   }
   // sem mouse, um foco de cor passeia sozinho pelo mural
@@ -130,7 +133,9 @@ function desenhar(t) {
     { x: L * (0.5 + 0.35 * Math.sin(tempoLuz / 3100)), y: A * (0.36 + 0.2 * Math.cos(tempoLuz / 2300)) });
   const raio = Math.max(170, L * 0.16);
   const semCor = fase("com-abertura") && !fase("abertura-cor"); // a cor chega depois que a cortina abre
-  const olha = temMouse.matches && !parado.matches && !semCor ? alvo : null;
+  // o zoom só começa com o mural calmo: arrastando ou no impulso, nenhuma foto cresce nem carrega a versão grande
+  const correndo = !!pega && pega.andou > 6 || Math.hypot(vx, vy) > 0.07;
+  const olha = temMouse.matches && !parado.matches && !semCor && !correndo ? alvo : null;
   const rumo = (ms) => 1 - Math.exp(-dt / ms);
   const naFrente = [];
   sobreFoto = false;
@@ -163,7 +168,7 @@ function fotoEm(px, py) {
 let pega = null;
 tela.addEventListener("pointerdown", (e) => {
   if (e.button) return;
-  pega = { x: e.clientX, y: e.clientY, andou: 0, t: performance.now() };
+  pega = { x: e.clientX, y: e.clientY, andou: 0, rastro: [] }; vx = vy = 0;
   if (e.pointerType === "mouse") tela.setPointerCapture(e.pointerId);
 });
 tela.addEventListener("pointermove", (e) => {
@@ -172,9 +177,10 @@ tela.addEventListener("pointermove", (e) => {
   if (pega && e.pointerType === "mouse" && !e.buttons) soltar(e); // o botão foi solto fora da janela
   if (pega) {
     const dx = e.clientX - pega.x, dy = e.clientY - pega.y, agora = performance.now();
-    const dt = Math.max(8, agora - pega.t);
-    x += dx; y += dy; vx = dx / dt; vy = dy / dt;
-    pega.andou += Math.hypot(dx, dy); pega.x = e.clientX; pega.y = e.clientY; pega.t = agora;
+    x += dx; y += dy;
+    pega.rastro.push([agora, dx, dy]);
+    while (agora - pega.rastro[0][0] > 90) pega.rastro.shift();
+    pega.andou += Math.hypot(dx, dy); pega.x = e.clientX; pega.y = e.clientY;
     tela.classList.toggle("arrastando", pega.andou > 6);
   } else tela.classList.toggle("sobre-foto", !!fotoEm(alvo.x, alvo.y));
   pedir();
@@ -187,14 +193,23 @@ tela.addEventListener("pointerup", (e) => {
   }
   soltar(e);
 });
-function soltar(e) { pega = null; tela.classList.remove("arrastando"); if (e.pointerType !== "mouse") alvo = null; }
+// a velocidade ao soltar é a média do último instante da mão; se ela já tinha parado, o mural não dispara
+function impulso() {
+  const agora = performance.now(), r = pega.rastro.filter(([t]) => agora - t < 90);
+  if (pega.andou <= 6 || r.length < 2) { vx = vy = 0; return; }
+  const dt = Math.max(24, agora - r[0][0]), soma = (i) => r.slice(1).reduce((a, m) => a + m[i], 0) / dt;
+  vx = soma(1); vy = soma(2);
+  const v = Math.hypot(vx, vy), max = 3; // px por milésimo
+  if (v > max) { vx *= max / v; vy *= max / v; }
+}
+function soltar(e) { if (pega) impulso(); pega = null; tela.classList.remove("arrastando"); if (e.pointerType !== "mouse") alvo = null; }
 tela.addEventListener("pointercancel", soltar);
 tela.addEventListener("pointerleave", () => { if (!pega) alvo = null; pedir(); });
 
 // rolando rápido chegam vários avisos juntos: vale o último, senão o mural fica parado
 new IntersectionObserver((es) => { visivel = es.at(-1).isIntersecting; if (visivel) { antes = performance.now(); pedir(); } }).observe(tela);
 // ao rolar, a posição guardada do mouse já não vale: o mural segue no seu ritmo até o mouse se mexer
-addEventListener("scroll", () => { if (!pega) alvo = null; }, { passive: true });
+addEventListener("scroll", () => { rolou = performance.now(); if (!pega) alvo = null; }, { passive: true });
 new ResizeObserver(() => { if (tela.clientWidth !== L || tela.clientHeight !== A) { montar(); pedir(); } }).observe(tela);
 montar();
 visitar((it) => primeiras.add(it.f));

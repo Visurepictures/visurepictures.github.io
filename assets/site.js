@@ -5,13 +5,13 @@ if (matchMedia("(hover: none)").matches) {
   const olho = new IntersectionObserver(
     (es) => es.forEach((e) => e.target.classList.toggle("em-cor", e.isIntersecting)),
     { rootMargin: "-32% 0px -32% 0px" });
-  document.querySelectorAll(".projetos li").forEach((li) => olho.observe(li));
+  document.querySelectorAll(".projetos li, .sobre__foto, .sobre__busca li").forEach((li) => olho.observe(li));
 }
 
 // Com mouse, a foto vai se aproximando do cursor enquanto ele fica em cima (zoom.js).
 if (matchMedia("(hover: hover) and (prefers-reduced-motion: no-preference)").matches) {
   const vivas = new Map();
-  let mx = 0, my = 0, antes = 0;
+  let mx = 0, my = 0, antes = 0, rolando = 0;
   // passado um instante, entra a versão grande para a foto não perder nitidez
   const nitida = (z) => {
     if (navigator.connection?.saveData) return;
@@ -22,10 +22,13 @@ if (matchMedia("(hover: hover) and (prefers-reduced-motion: no-preference)").mat
   const quadro = (agora) => {
     const dt = Math.min(0.05, Math.max(0, agora - antes) / 1000); antes = agora;
     for (const [cartao, z] of vivas) {
-      const r = z.moldura.getBoundingClientRect(), dentro = cartao.matches(":hover");
-      aproximar(z, dentro, (mx - r.left) / r.width, (my - r.top) / r.height, r.width, dt);
-      z.img.style.transformOrigin = `${z.ox * 100}% ${z.oy * 100}%`;
-      z.img.style.transform = z.zoom ? `scale(${1 + z.zoom})` : "";
+      const dentro = !rolando && cartao.matches(":hover"), r = dentro && z.moldura.getBoundingClientRect();
+      aproximar(z, dentro, dentro && (mx - r.left) / r.width, dentro && (my - r.top) / r.height, r.width, dt);
+      for (const { style } of z.camadas) {
+        style.willChange = z.zoom ? "transform" : "";
+        style.transformOrigin = `${z.ox * 100}% ${z.oy * 100}%`;
+        style.transform = z.zoom ? `scale(${1 + z.zoom})` : "";
+      }
       if (z.url && z.zoom > 0.025) { nitida(z); z.url = ""; }
       if (!dentro && !z.zoom) vivas.delete(cartao);
     }
@@ -34,15 +37,39 @@ if (matchMedia("(hover: hover) and (prefers-reduced-motion: no-preference)").mat
   const olhar = (e) => {
     if (e.pointerType !== "mouse") return;
     mx = e.clientX; my = e.clientY;
-    const cartao = e.target.closest?.(".projetos a, .sala__grade [data-yt], .fotos a");
+    if (!rolando) entrar(e.target);
+  };
+  const entrar = (alvo) => {
+    const cartao = alvo?.closest?.(".projetos a, .sobre__foto, .sobre__busca a, .sala__grade [data-yt], .fotos a");
     if (!cartao || vivas.has(cartao)) return;
     const img = cartao.querySelector("img"), url = cartao.closest(".fotos") ? cartao.href : "";
-    vivas.set(cartao, { ...foco(), img, moldura: cartao.querySelector(".revela, .moldura") || cartao, url: img.src === url ? "" : url });
+    vivas.set(cartao, { ...foco(), img, camadas: cartao.querySelectorAll("img"), moldura: cartao.querySelector(".revela, .moldura") || cartao, url: img.src === url ? "" : url });
     if (vivas.size === 1) { antes = performance.now(); requestAnimationFrame(quadro); }
   };
   addEventListener("pointermove", olhar, { passive: true });
   addEventListener("pointerover", olhar, { passive: true });
+  // enquanto se rola, as fotos que passam sob o cursor ficam quietas; ao parar, a que ficou embaixo começa
+  addEventListener("scroll", () => {
+    clearTimeout(rolando);
+    rolando = setTimeout(() => { rolando = 0; if (document.querySelector(":hover")) entrar(document.elementFromPoint(mx, my)); }, 160);
+  }, { passive: true });
 }
+
+// Depois que a página carrega, as fotos seguintes vão chegando sozinhas, poucas por vez: ao rolar já estão lá.
+const adiantar = () => {
+  const { saveData, effectiveType } = navigator.connection ?? {};
+  if (saveData || /2g|3g/.test(effectiveType)) return;
+  const fila = [...document.querySelectorAll(".projetos .revela img:first-child, .fotos img")].filter((i) => !i.complete);
+  const proxima = () => {
+    const i = fila.shift();
+    if (!i) return;
+    if (i.complete) return proxima();
+    i.addEventListener("load", proxima, { once: true }); i.addEventListener("error", proxima, { once: true });
+    i.loading = "eager";
+  };
+  for (let n = 0; n < 3; n++) proxima();
+};
+if (document.readyState === "complete") setTimeout(adiantar, 600); else addEventListener("load", () => setTimeout(adiantar, 600));
 
 const visor = document.querySelector("#visor");
 const palco = visor?.querySelector(".visor__palco");

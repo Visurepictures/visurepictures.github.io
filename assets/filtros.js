@@ -12,8 +12,8 @@ const aplicar = (tipo) => {
   lista.replaceChildren(...capas.filter((li) => !tipo || li.dataset.tipo === tipo));
   // a capa pode ter mudado de largura: o navegador escolhe de novo a versão certa
   for (const li of lista.children) {
-    const img = li.querySelector("img");
-    if (img.srcset) img.sizes = `${Math.ceil(li.getBoundingClientRect().width)}px`;
+    const largura = `${Math.ceil(li.getBoundingClientRect().width)}px`;
+    for (const img of li.querySelectorAll("img")) if (img.srcset) img.sizes = largura;
   }
 };
 
